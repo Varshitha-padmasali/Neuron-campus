@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Mark your attendance</p>
+        <h2>{{ today_date }}</h2>
+    </div>
+</header>
+
+<section class="content-grid single-left">
+    <article class="panel">
+        <div class="panel-head">
+            <h3>Mark Attendance</h3>
+            <span>{{ subject_slots|length }} subjects</span>
+        </div>
+
+        {% if subject_slots %}
+        <form method="POST" class="attendance-form">
+            {% for slot in subject_slots %}
+                <div class="attendance-row">
+                    <div>
+                        <p>{{ slot.subject }}</p>
+                        <small class="muted">{{ slot.time }}</small>
+                    </div>
+                    <select name="att_{{ slot.id }}" required>
+                        <option value="">Select</option>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Class Canceled">Class Canceled</option>
+                    </select>
+                </div>
+            {% endfor %}
+            <button type="submit" class="full-btn">Submit Today</button>
+        </form>
+        {% else %}
+            <p class="muted">No completed classes yet for today. Completed classes will appear after their end time.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Subject Wise Attendance</h3>
+        <span>Overall attendance</span>
+    </div>
+
+    {% if data %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Total</th>
+                    <th>Present</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                <tr>
+                    <td>{{ item.subject }}</td>
+                    <td>{{ item.total }}</td>
+                    <td>{{ item.present }}</td>
+                    <td>{{ item.percentage }}%</td>
+                    <td>
+                        <span class="status-chip {% if item.is_low %}warn{% else %}good{% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">No attendance data yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

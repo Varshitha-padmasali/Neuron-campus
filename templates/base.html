@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | Smart Student Dashboard</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("themeMode");
+            if (savedTheme === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="aurora aurora-1"></div>
+<div class="aurora aurora-2"></div>
+
+<div class="shell">
+    <aside class="sidebar">
+        <div>
+            <p class="logo-kicker">Academic OS</p>
+            <h1 class="logo-title">Neuron Campus</h1>
+        </div>
+
+        <nav>
+            {% if is_authenticated %}
+                <a href="/start-setup" class="nav-link {% if active_page == 'setup' %}active{% endif %}">Start Setup</a>
+                <a href="/dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="/attendance" class="nav-link {% if active_page == 'attendance' %}active{% endif %}">Attendance</a>
+                <a href="/timetable" class="nav-link {% if active_page == 'timetable' %}active{% endif %}">Timetable</a>
+                <a href="/notes" class="nav-link {% if active_page == 'notes' %}active{% endif %}">Notes</a>
+                <a href="/important-dates" class="nav-link {% if active_page == 'important_dates' %}active{% endif %}">Important Dates</a>
+                <a href="/marks" class="nav-link {% if active_page == 'marks' %}active{% endif %}">Marks</a>
+                <a href="/cgpa-calculator" class="nav-link {% if active_page == 'cgpa_calculator' %}active{% endif %}">CPGA Calculator</a>
+                <a href="/syllabus-calculator" class="nav-link {% if active_page == 'syllabus_calculator' %}active{% endif %}">Syllabus Calculator</a>
+                <a href="/logout" class="nav-link">Logout</a>
+            {% else %}
+                <a href="/login" class="nav-link active">Login</a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <button type="button" id="themeToggle" class="theme-toggle">Dark Mode</button>
+            <p>Built for focused students</p>
+            {% if current_user %}
+                <p class="session-user">@{{ current_user.username }}</p>
+            {% endif %}
+        </div>
+    </aside>
+
+    <main class="main-view">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

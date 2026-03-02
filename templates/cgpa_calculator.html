@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Academic calculator</p>
+        <h2>CPGA Calculator</h2>
+    </div>
+</header>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>CPGA Calculator</h3>
+        <span>Credits weighted</span>
+    </div>
+
+    <div id="cgpaRows" class="calc-grid">
+        <div class="cgpa-row">
+            <input type="number" class="cgpa-grade" min="0" max="10" step="0.01" placeholder="Grade Point (0-10)">
+            <input type="number" class="cgpa-credit" min="0" step="0.5" placeholder="Credits">
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button type="button" class="ghost" id="addCgpaRowBtn">+ Add Subject</button>
+        <button type="button" id="calcCgpaBtn">Calculate CPGA</button>
+    </div>
+    <p id="cgpaResult" class="calc-result muted">Enter your grades and credits to calculate.</p>
+</section>
+{% endblock %}

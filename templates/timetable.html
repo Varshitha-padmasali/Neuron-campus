@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Weekly planning lab</p>
+        <h2>Class Timetable Builder</h2>
+    </div>
+</header>
+
+<section class="content-grid single-left">
+    <article class="panel">
+        <div class="panel-head">
+            <h3>Create Day Schedule</h3>
+            <span>Dynamic slots</span>
+        </div>
+
+        <form method="POST" class="timetable-form">
+            <select name="day" required>
+                <option value="">Select Day</option>
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+            </select>
+
+            {% if semester_subjects %}
+            <div>
+                <p class="muted subject-scroll-label">Subjects (scroll and click to add slot)</p>
+                <div class="subject-scroller" role="listbox" aria-label="Semester subjects">
+                    {% for subject in semester_subjects %}
+                        <button type="button" class="subject-pill" onclick="addSlot('{{ subject|e }}')">{{ subject }}</button>
+                    {% endfor %}
+                    <button type="button" class="subject-pill break-pill" onclick="addSlot('BREAK')">BREAK</button>
+                </div>
+            </div>
+            {% endif %}
+
+            <div id="slots">
+                <div class="slot-row">
+                    <input type="time" name="start_time[]" step="60" lang="en-GB" required>
+                    <input type="time" name="end_time[]" step="60" lang="en-GB" required>
+                    <input type="text" name="subject[]" placeholder="Subject / BREAK" required>
+                </div>
+            </div>
+            <small class="muted">Use 24-hour time format (HH:MM)</small>
+
+            <div class="button-row">
+                <button type="button" class="ghost" onclick="addSlot()">+ Add Slot</button>
+                <button type="submit">Save Timetable</button>
+            </div>
+        </form>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Saved Timetable</h3>
+        <span>{{ timetable_grouped|length }} day(s)</span>
+    </div>
+
+    {% if timetable_grouped %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Subjects</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in timetable_grouped %}
+                <tr>
+                    <td><strong>{{ row.day }}</strong></td>
+                    <td>
+                        <div class="subject-chip-wrap">
+                            {% for slot in row.slots %}
+                                <div
+                                    class="subject-chip"
+                                    onclick="toggleSubjectDelete(this)"
+                                    tabindex="0"
+                                    role="button"
+                                    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSubjectDelete(this);}"
+                                >
+                                    <span>{{ slot.subject }}</span>
+                                    <small>{{ slot.start_time }} - {{ slot.end_time }}</small>
+                                    <a href="/delete/{{ slot.id }}" class="chip-delete">Delete</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">No timetable added yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

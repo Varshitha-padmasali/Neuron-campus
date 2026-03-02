@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Notes workspace</p>
+        <h2>Notes</h2>
+    </div>
+</header>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Notes Section</h3>
+        <span>Important + deadline</span>
+    </div>
+    <form action="/add_note" method="POST" class="stack-form note-advanced-form">
+        <input type="text" name="content" maxlength="200" placeholder="Write your note" required>
+        <div class="inline-form note-meta-form">
+            <div class="due-date-field">
+                <label for="notesDueDate">Due date (optional)</label>
+                <input id="notesDueDate" type="date" name="due_date" placeholder="Last date to complete">
+            </div>
+            <label class="checkbox-wrap">
+                <input type="checkbox" name="important">
+                Mark as important
+            </label>
+            <button type="submit">Save Note</button>
+        </div>
+    </form>
+
+    <div class="list-wrap compact-list">
+        {% if notes %}
+            {% for note in notes %}
+            <div class="list-row note-row {% if note.important %}is-important{% endif %}">
+                <div>
+                    <p>{{ note.content }}</p>
+                    <div class="note-tags">
+                        {% if note.important %}
+                            <span class="tag important">Important</span>
+                        {% endif %}
+                        {% if note.due_date %}
+                            <span class="tag due">Due: {{ note.due_date.strftime('%d %b %Y') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="note-actions">
+                    <a href="/toggle_note_important/{{ note.id }}">Toggle Important</a>
+                    <a href="/delete_note/{{ note.id }}">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">No notes yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Smart student dashboard</p>
+        <h2>Welcome back, {{ user_name }}</h2>
+    </div>
+    <div class="topbar-right">
+        <div class="pill">{{ today }}</div>
+        <a href="/logout" class="pill danger">Logout</a>
+    </div>
+</header>
+
+{% if todays_important_dates %}
+<section class="today-alert panel">
+    <div class="panel-head">
+        <h3>Today's Important Dates</h3>
+        <span>{{ todays_important_dates|length }} reminder(s)</span>
+    </div>
+    <div class="today-alert-list">
+        {% for event in todays_important_dates %}
+            <div class="today-item">
+                <p>{{ event.title }}</p>
+                <strong>{{ event.event_date.strftime('%d %b %Y') }}</strong>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="hero-grid">
+    <article class="stat-card glow-card">
+        <p>Attendance</p>
+        <h3 data-counter="{{ attendance_percentage }}">{{ attendance_percentage }}</h3>
+        <small>{{ attended }} of {{ total }} classes</small>
+        <div class="meter">
+            <div style="width: {{ attendance_percentage }}%;"></div>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <p>Average Marks</p>
+        <h3 data-counter="{{ avg }}">{{ avg }}</h3>
+        <small>{{ mark_count }} entries | best {{ best_score }}</small>
+    </article>
+
+    <article class="stat-card">
+        <p>Syllabus Momentum</p>
+        <h3 data-counter="{{ syllabus }}">{{ syllabus }}</h3>
+        <small>AI progress estimate</small>
+        <div class="meter warm">
+            <div style="width: {{ syllabus }}%;"></div>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <p>Presence Streak</p>
+        <h3 data-counter="{{ streak }}">{{ streak }}</h3>
+        <small>Total present logs</small>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel timeline-panel">
+        <div class="panel-head">
+            <h3>Today's Flow</h3>
+            <span>{{ today_schedule|length }} slots</span>
+        </div>
+        <div class="timeline">
+            {% if today_schedule %}
+                {% for item in today_schedule %}
+                <div class="timeline-item {% if item.is_break %}is-break{% endif %}">
+                    <p>{{ item.subject }}</p>
+                    <span>{{ item.time }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted">No timetable slots for today yet.</p>
+            {% endif %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-head">
+            <h3>Risk Watch</h3>
+            <span>Below 75%</span>
+        </div>
+        {% if top_risk_subjects %}
+            {% for row in top_risk_subjects %}
+            <div class="risk-row">
+                <p>{{ row.subject }}</p>
+                <strong>{{ row.percentage }}%</strong>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">Great work. No low-attendance subjects.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel chart-panel">
+        <div class="panel-head">
+            <h3>Attendance Weekly Trend</h3>
+            <span>Day-wise percentage</span>
+        </div>
+        <canvas id="attendanceChart" class="trend-chart" data-points='{{ attendance_weekly | tojson }}'></canvas>
+    </article>
+
+    <article class="panel chart-panel">
+        <div class="panel-head">
+            <h3>Marks Performance Trend</h3>
+            <span>Recent tests</span>
+        </div>
+        <canvas id="marksChart" class="trend-chart" data-points='{{ marks_trend | tojson }}'></canvas>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article id="syllabus-section" class="panel">
+        <div class="panel-head">
+            <h3>Syllabus Section Tracker</h3>
+            <span>Subject-wise estimate</span>
+        </div>
+        <div class="syllabus-grid">
+            {% for module in syllabus_sections %}
+                <div class="syllabus-row">
+                    <div class="syllabus-label">
+                        <p>{{ module.subject }}</p>
+                        <strong>{{ module.progress }}%</strong>
+                    </div>
+                    <div class="meter warm">
+                        <div style="width: {{ module.progress }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article id="important-dates-section" class="panel">
+        <div class="panel-head">
+            <h3>Important Dates</h3>
+            <span>Calendar + list</span>
+        </div>
+        <form action="/add_important_date" method="POST" class="inline-form date-form">
+            <input type="text" name="title" maxlength="150" placeholder="Event title" required>
+            <input type="date" name="event_date" required>
+            <button type="submit">Add</button>
+        </form>
+
+        <div id="importantCalendar" class="important-calendar" data-events='{{ important_dates_data | tojson }}'></div>
+
+        <div class="list-wrap compact-list">
+            {% if important_dates %}
+                {% for event in important_dates %}
+                <div class="list-row important-row">
+                    <div>
+                        <p>{{ event.title }}</p>
+                        <small>{{ event.event_date.strftime('%d %b %Y') }}</small>
+                    </div>
+                    <a href="/delete_important_date/{{ event.id }}">Delete</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted">No important dates added yet.</p>
+            {% endif %}
+        </div>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article id="marks-section" class="panel">
+        <div class="panel-head">
+            <h3>Marks Studio</h3>
+            <span>Track scores</span>
+        </div>
+        <form action="/add_mark" method="POST" class="inline-form mark-form" data-tests='{{ subject_test_map | tojson }}'>
+            <select name="subject" class="mark-subject" required>
+                <option value="">Select Subject</option>
+                {% for subject, tests in subject_test_map.items() %}
+                    <option value="{{ subject }}">{{ subject }}</option>
+                {% endfor %}
+            </select>
+            <select name="test_name" class="mark-test" required>
+                <option value="">Select Test</option>
+            </select>
+            <input type="number" name="score" class="mark-score" min="0" step="1" placeholder="Score" required>
+            <button type="submit">Add</button>
+        </form>
+        <div class="list-wrap">
+            {% if marks %}
+                {% for m in marks %}
+                <div class="list-row">
+                    <p>{{ m.subject }} | {{ m.test_name }}</p>
+                    <strong>{{ m.score }}/{{ m.max_marks }} ({{ m.percentage }}%)</strong>
+                    <a href="/delete_mark/{{ m.id }}">Delete</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted">No marks added yet.</p>
+            {% endif %}
+        </div>
+    </article>
+
+    <article id="notes-section" class="panel">
+        <div class="panel-head">
+            <h3>Notes Section</h3>
+            <span>Important + deadline</span>
+        </div>
+        <form action="/add_note" method="POST" class="stack-form note-advanced-form">
+            <input type="text" name="content" maxlength="200" placeholder="Write your note" required>
+            <div class="inline-form note-meta-form">
+                <input type="date" name="due_date" placeholder="Last date to complete">
+                <label class="checkbox-wrap">
+                    <input type="checkbox" name="important">
+                    Mark as important
+                </label>
+                <button type="submit">Save Note</button>
+            </div>
+        </form>
+
+        <div class="list-wrap compact-list">
+            {% if notes %}
+                {% for note in notes %}
+                <div class="list-row note-row {% if note.important %}is-important{% endif %}">
+                    <div>
+                        <p>{{ note.content }}</p>
+                        <div class="note-tags">
+                            {% if note.important %}
+                                <span class="tag important">Important</span>
+                            {% endif %}
+                            {% if note.due_date %}
+                                <span class="tag due">Due: {{ note.due_date.strftime('%d %b %Y') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="note-actions">
+                        <a href="/toggle_note_important/{{ note.id }}">Toggle Important</a>
+                        <a href="/delete_note/{{ note.id }}">Delete</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted">No notes yet.</p>
+            {% endif %}
+        </div>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article id="cgpa-calculator-section" class="panel">
+        <div class="panel-head">
+            <h3>CPGA Calculator</h3>
+            <span>Credits weighted</span>
+        </div>
+
+        <div id="cgpaRows" class="calc-grid">
+            <div class="cgpa-row">
+                <input type="number" class="cgpa-grade" min="0" max="10" step="0.01" placeholder="Grade Point (0-10)">
+                <input type="number" class="cgpa-credit" min="0" step="0.5" placeholder="Credits">
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button type="button" class="ghost" id="addCgpaRowBtn">+ Add Subject</button>
+            <button type="button" id="calcCgpaBtn">Calculate CPGA</button>
+        </div>
+        <p id="cgpaResult" class="calc-result muted">Enter your grades and credits to calculate.</p>
+    </article>
+
+    <article id="syllabus-calculator-section" class="panel">
+        <div class="panel-head">
+            <h3>Syllabus Calculator</h3>
+            <span>Progress planner</span>
+        </div>
+
+        <div class="calc-grid">
+            <input type="number" id="totalUnits" min="1" step="1" placeholder="Total syllabus units">
+            <input type="number" id="completedUnits" min="0" step="1" placeholder="Completed units">
+            <input type="number" id="targetCoverage" min="1" max="100" step="1" value="100" placeholder="Target %">
+        </div>
+
+        <button type="button" id="calcSyllabusBtn">Calculate Syllabus Plan</button>
+        <p id="syllabusCalcResult" class="calc-result muted">Add totals to estimate remaining work.</p>
+    </article>
+</section>
+{% endblock %}

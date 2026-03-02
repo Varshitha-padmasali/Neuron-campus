@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Events and deadlines</p>
+        <h2>Important Dates</h2>
+    </div>
+</header>
+
+{% if todays_important_dates %}
+<section class="today-alert panel">
+    <div class="panel-head">
+        <h3>Today's Important Dates</h3>
+        <span>{{ todays_important_dates|length }} reminder(s)</span>
+    </div>
+    <div class="today-alert-list">
+        {% for event in todays_important_dates %}
+            <div class="today-item">
+                <p>{{ event.title }}</p>
+                <strong>{{ event.event_date.strftime('%d %b %Y') }}</strong>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Important Dates</h3>
+        <span>Calendar + list (navigate month/year)</span>
+    </div>
+    <form action="/add_important_date" method="POST" class="inline-form date-form">
+        <input type="text" name="title" maxlength="150" placeholder="Event title" required>
+        <input type="date" name="event_date" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <div id="importantCalendar" class="important-calendar" data-events='{{ important_dates_data | tojson }}'></div>
+
+    <div class="list-wrap compact-list">
+        {% if important_dates %}
+            {% for event in important_dates %}
+            <div class="list-row important-row">
+                <div>
+                    <p>{{ event.title }}</p>
+                    <small>{{ event.event_date.strftime('%d %b %Y') }}</small>
+                </div>
+                <a href="/delete_important_date/{{ event.id }}">Delete</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">No important dates added yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

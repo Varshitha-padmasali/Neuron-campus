@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Performance tracker</p>
+        <h2>Marks</h2>
+    </div>
+</header>
+
+<section class="hero-grid">
+    <article class="stat-card glow-card">
+        <p>Average Marks</p>
+        <h3 data-counter="{{ avg }}">{{ avg }}</h3>
+        <small>{{ mark_count }} entries (percentage)</small>
+    </article>
+    <article class="stat-card">
+        <p>Best Score</p>
+        <h3 data-counter="{{ best_score }}">{{ best_score }}</h3>
+        <small>Highest mark achieved</small>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Marks Studio</h3>
+        <span>Track scores</span>
+    </div>
+    <form action="/add_mark" method="POST" class="inline-form mark-form" data-tests='{{ subject_test_map | tojson }}'>
+        <select name="subject" class="mark-subject" required>
+            <option value="">Select Subject</option>
+            {% for subject, tests in subject_test_map.items() %}
+                <option value="{{ subject }}">{{ subject }}</option>
+            {% endfor %}
+        </select>
+        <select name="test_name" class="mark-test" required>
+            <option value="">Select Test</option>
+        </select>
+        <input type="number" name="score" class="mark-score" min="0" step="1" placeholder="Score" required>
+        <button type="submit">Add</button>
+    </form>
+    <div class="list-wrap">
+        {% if marks %}
+            {% for m in marks %}
+            <div class="list-row">
+                <p>{{ m.subject }} | {{ m.test_name }}</p>
+                <strong>{{ m.score }}/{{ m.max_marks }} ({{ m.percentage }}%)</strong>
+                <a href="/delete_mark/{{ m.id }}">Delete</a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">No marks added yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

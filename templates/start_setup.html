@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">First time setup</p>
+        <h2>Start Page</h2>
+    </div>
+</header>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Student Details</h3>
+        <span>This setup will be used in dashboard pages</span>
+    </div>
+
+    <form method="POST" class="stack-form" id="setupForm">
+        <div class="content-grid single-left">
+            <div class="cgpa-row">
+                <input type="text" name="full_name" placeholder="Your full name" value="{{ profile.full_name if profile else '' }}" required>
+                <input type="text" name="college_name" placeholder="College name" value="{{ profile.college_name if profile else '' }}" required>
+            </div>
+            <div class="cgpa-row">
+                <input type="text" name="course_name" placeholder="Course" value="{{ profile.course_name if profile else '' }}" required>
+                <input type="text" name="current_sem" placeholder="Current semester" value="{{ profile.current_sem if profile else '' }}" required>
+            </div>
+        </div>
+
+        <div class="panel-head">
+            <h3>Subjects In Current Sem</h3>
+            <span>Choose count and fill exactly those subjects</span>
+        </div>
+
+        <div class="cgpa-row">
+            <input
+                id="subjectsCount"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="Number of subjects"
+                value="{{ existing_subjects|length if existing_subjects else '' }}"
+                required
+            >
+        </div>
+
+        <div id="subjectRows" class="calc-grid"></div>
+
+        <div class="panel-head">
+            <h3>Test Structure For CGPA</h3>
+            <span>Select subject, enter number of tests, then fill test names and max marks</span>
+        </div>
+
+        <div id="testStructureContainer" class="calc-grid" data-existing-patterns='{{ pattern_map | tojson }}'></div>
+
+        <div class="button-row">
+            <button type="submit">Save Setup</button>
+            <button type="submit" class="ghost" name="next_step" value="timetable">Save & Add Timetable</button>
+        </div>
+    </form>
+</section>
+
+<script>
+window.__setupSubjects = {{ existing_subjects | tojson }};
+</script>
+{% endblock %}
